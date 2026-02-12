@@ -1,0 +1,10 @@
+[
+	{
+		"name": "Pavan Pk",
+		"bio": "Startup founder"
+	},
+	{
+		"name": "Pavan Kumar",
+		"bio": "Backend developer and tech enthusiast"
+	}
+]

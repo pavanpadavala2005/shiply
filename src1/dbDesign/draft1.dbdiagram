@@ -1,0 +1,225 @@
+{
+  "version": "1.0.0",
+  "darkMode": true,
+  "gridEnabling": false,
+  "detailLevel": "All",
+  "tablePositions": [
+    {
+      "name": "baseAccount",
+      "schemaName": "public",
+      "x": -196.68673061295402,
+      "y": 110.2589916912591
+    },
+    {
+      "name": "customer",
+      "schemaName": "public",
+      "x": 629.267578125,
+      "y": 610
+    },
+    {
+      "name": "seller",
+      "schemaName": "public",
+      "x": 629.267578125,
+      "y": 912
+    },
+    {
+      "name": "baseAddress",
+      "schemaName": "public",
+      "x": 554.5667341785993,
+      "y": -168.09675422130334
+    },
+    {
+      "name": "deliveryAddress",
+      "schemaName": "public",
+      "x": 1158.298828125,
+      "y": 610
+    },
+    {
+      "name": "warehouseAddress",
+      "schemaName": "public",
+      "x": -21.27792692851628,
+      "y": -222.2242635410676
+    },
+    {
+      "name": "sellerAddress",
+      "schemaName": "public",
+      "x": 12,
+      "y": 1008
+    },
+    {
+      "name": "baseNotification",
+      "schemaName": "public",
+      "x": 12,
+      "y": 610
+    },
+    {
+      "name": "CustomerNotification",
+      "schemaName": "public",
+      "x": 1158.298828125,
+      "y": 912
+    },
+    {
+      "name": "OrderNotification",
+      "schemaName": "public",
+      "x": 1158.298828125,
+      "y": 1054
+    },
+    {
+      "name": "SystemNotification",
+      "schemaName": "public",
+      "x": 1158.298828125,
+      "y": 1228
+    },
+    {
+      "name": "cartItem",
+      "schemaName": "public",
+      "x": 1805.35009765625,
+      "y": 610
+    },
+    {
+      "name": "carts",
+      "schemaName": "public",
+      "x": 1158.298828125,
+      "y": 1403
+    }
+  ],
+  "tableGroupCollapseStates": [],
+  "stickyNoteLayouts": [],
+  "referencePaths": [
+    {
+      "firstFieldNames": [
+        "_id"
+      ],
+      "firstTableName": "deliveryAddress",
+      "firstSchemaName": "public",
+      "firstRelation": "*",
+      "secondFieldNames": [
+        "savedAddresses"
+      ],
+      "secondTableName": "customer",
+      "secondSchemaName": "public",
+      "secondRelation": "1",
+      "checkPoints": []
+    },
+    {
+      "firstFieldNames": [
+        "_id"
+      ],
+      "firstTableName": "CustomerNotification",
+      "firstSchemaName": "public",
+      "firstRelation": "*",
+      "secondFieldNames": [
+        "notifications"
+      ],
+      "secondTableName": "customer",
+      "secondSchemaName": "public",
+      "secondRelation": "1",
+      "checkPoints": []
+    },
+    {
+      "firstFieldNames": [
+        "_id"
+      ],
+      "firstTableName": "OrderNotification",
+      "firstSchemaName": "public",
+      "firstRelation": "*",
+      "secondFieldNames": [
+        "notifications"
+      ],
+      "secondTableName": "customer",
+      "secondSchemaName": "public",
+      "secondRelation": "1",
+      "checkPoints": []
+    },
+    {
+      "firstFieldNames": [
+        "_id"
+      ],
+      "firstTableName": "SystemNotification",
+      "firstSchemaName": "public",
+      "firstRelation": "*",
+      "secondFieldNames": [
+        "notifications"
+      ],
+      "secondTableName": "customer",
+      "secondSchemaName": "public",
+      "secondRelation": "1",
+      "checkPoints": []
+    },
+    {
+      "firstFieldNames": [
+        "_id"
+      ],
+      "firstTableName": "sellerAddress",
+      "firstSchemaName": "public",
+      "firstRelation": "1",
+      "secondFieldNames": [
+        "address"
+      ],
+      "secondTableName": "seller",
+      "secondSchemaName": "public",
+      "secondRelation": "1",
+      "checkPoints": []
+    },
+    {
+      "firstFieldNames": [
+        "_id"
+      ],
+      "firstTableName": "customer",
+      "firstSchemaName": "public",
+      "firstRelation": "*",
+      "secondFieldNames": [
+        "to"
+      ],
+      "secondTableName": "baseNotification",
+      "secondSchemaName": "public",
+      "secondRelation": "1",
+      "checkPoints": []
+    },
+    {
+      "firstFieldNames": [
+        "_id"
+      ],
+      "firstTableName": "seller",
+      "firstSchemaName": "public",
+      "firstRelation": "1",
+      "secondFieldNames": [
+        "seller"
+      ],
+      "secondTableName": "cartItem",
+      "secondSchemaName": "public",
+      "secondRelation": "*",
+      "checkPoints": []
+    },
+    {
+      "firstFieldNames": [
+        "_id"
+      ],
+      "firstTableName": "customer",
+      "firstSchemaName": "public",
+      "firstRelation": "1",
+      "secondFieldNames": [
+        "user"
+      ],
+      "secondTableName": "carts",
+      "secondSchemaName": "public",
+      "secondRelation": "1",
+      "checkPoints": []
+    },
+    {
+      "firstFieldNames": [
+        "_id"
+      ],
+      "firstTableName": "cartItem",
+      "firstSchemaName": "public",
+      "firstRelation": "*",
+      "secondFieldNames": [
+        "items"
+      ],
+      "secondTableName": "carts",
+      "secondSchemaName": "public",
+      "secondRelation": "1",
+      "checkPoints": []
+    }
+  ]
+}

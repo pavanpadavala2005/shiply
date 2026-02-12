@@ -1,0 +1,1035 @@
+Enum ACCOUNT_ROLES{
+  customer
+  seller
+  warehouse_agent
+  delivery_agent
+}
+
+ENUM GENDERS{
+  MALE
+  FEMALE
+}
+
+Enum COUNTRIES{
+  INDIA
+  USA
+  AUSTRALIA
+  RUSSIA
+}
+
+Enum INDIAN_STATES {
+  ANDHRA_PRADESH
+  ARUNACHAL_PRADESH
+  ASSAM
+  BIHAR
+  CHHATTISGARH
+  GOA
+  GUJARAT
+  HARYANA
+  HIMACHAL_PRADESH
+  JHARKHAND
+  KARNATAKA
+  KERALA
+  MADHYA_PRADESH
+  MAHARASHTRA
+  MANIPUR
+  MEGHALAYA
+  MIZORAM
+  NAGALAND
+  ODISHA
+  PUNJAB
+  RAJASTHAN
+  SIKKIM
+  TAMIL_NADU
+  TELANGANA
+  TRIPURA
+  UTTAR_PRADESH
+  UTTARAKHAND
+  WEST_BENGAL
+}
+
+Enum INDIAN_CITIES {
+  DELHI
+  MUMBAI
+  BENGALURU
+  CHENNAI
+  HYDERABAD
+  KOLKATA
+  PUNE
+  AHMEDABAD
+  JAIPUR
+  CHANDIGARH
+  NOIDA
+  GURUGRAM
+  FARIDABAD
+  GHAZIABAD
+  LUCKNOW
+  KANPUR
+  INDORE
+  BHOPAL
+  NAGPUR
+  SURAT
+  VADODARA
+  RAJKOT
+  BHAVNAGAR
+  COIMBATORE
+  MADURAI
+  TRICHY
+  SALEM
+  ERODE
+  VIJAYAWADA
+  VISAKHAPATNAM
+  GUNTUR
+  WARANGAL
+  NIZAMABAD
+  KARIMNAGAR
+  TIRUPATI
+  KOCHI
+  THRISSUR
+  KOZHIKODE
+  MALAPPURAM
+  THIRUVALLA
+  TRIVANDRUM
+  UDAIPUR
+  JODHPUR
+  AJMER
+  AMRITSAR
+  LUDHIANA
+  JALANDHAR
+  PATIALA
+  DEHRADUN
+  HARIDWAR
+  RISHIKESH
+  SHIMLA
+  MANALI
+  SRINAGAR
+  JAMMU
+  LEH
+  GUWAHATI
+  SHILLONG
+  AIZAWL
+  IMPHAL
+  AGARTALA
+  BHUBANESWAR
+  CUTTACK
+  ROURKELA
+  RANCHI
+  JAMSHEDPUR
+  DHANBAD
+  PATNA
+  GAYA
+}
+
+Enum SAMPLE_INDIAN_PINCODES {
+  "default"
+  "110001"  // New Delhi
+  "400001"  // Mumbai
+  "560001"  // Bengaluru
+  "600001"  // Chennai
+  "500001"  // Hyderabad
+  "700001"  // Kolkata
+  "411001"  // Pune
+  "380001"  // Ahmedabad
+  "302001"  // Jaipur
+  "682001"  // Kochi
+}
+
+// === ACCOUNT REGISTER SCHEMAS ===//
+
+Table baseAccount {
+  _id ObjectId [pk]
+
+  name string [
+    not null,
+    note: "User full name (trimmed)"
+  ]
+
+  email string [
+    unique,
+    note: "lowecase, ^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+  ]
+
+  phone string [
+    not null,
+    unique,
+    note: "contact number"
+  ]
+
+  password string [
+    not null,
+    note: "Hashed password"
+  ]
+
+  gender GENDERS [
+    default: GENDERS.MALE
+  ]
+  
+  dob date
+  
+  role ACCOUNT_ROLES [
+    not null,
+    default: ACCOUNT_ROLES.customer
+  ]
+
+  profilePicture string [
+    note: "URL to profile image /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/w \.-]*)*\/?$/"
+  ]
+
+
+  isEmailVerified boolean [
+    default: false,
+    note: "Email verification status"
+  ]
+  
+  isPhoneVerified boolean [
+    default: false,
+    note: "Email verification status"
+  ]
+
+  isBlocked boolean [
+    default: false,
+    note: "Admin block flag"
+  ]
+
+  lastLogin timestamp [
+    note: "Last successful login timestamp"
+  ]
+
+  createdAt timestamp [
+    note: "Auto-generated timestamp"
+  ]
+
+  updatedAt timestamp [
+    note: "Auto-generated timestamp"
+  ]
+  
+  Note : '''
+    This is the base structure
+    for all the registering roles
+    (discriminatory)'''
+}
+
+Table customer {
+  _id ObjectId [
+    pk,
+    note: "This is inherited from baseAccount"
+  ]
+
+  savedAddresses ObjectId[] [
+    ref: < deliveryAddress._id
+  ]
+
+  notifications ObjectId[] [
+    ref: < CustomerNotification._id,
+    ref: < OrderNotification._id,
+    ref: < SystemNotification._id
+  ]
+
+  wishlist ObjectId[] [
+  ]
+
+  cart ObjectId [
+    // ref: - carts.id,
+  ]
+
+  orders ObjectId[] [
+    // ref: > orders.id,
+  ]
+
+  preferences json [
+    default: true,
+    note: '''preferences:{
+    emailNotifications:{type:boolean,default:true},
+    mobileNotifications:{type:boolean,default:true}
+    }'''
+  ]
+
+  Note: '''
+  1) addresses saved by customer.Max 5 addresses per customer (app-level validation).
+  2) inherited from baseAccount using (descriminator (role))
+  '''
+
+
+}
+
+Table seller {
+  _id ObjectId [pk]
+
+  shopName string [not null, note: "trim"]
+
+  shopDescription string [not null]
+
+  logoImage string [
+    note: "URL to profile image /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/w \.-]*)*\/?$/"
+  ]
+
+  gstNumber string [
+    unique,
+    note: "regex : ^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$"
+  ]
+
+  address ObjectId [
+    ref: - sellerAddress._id
+  ]
+
+  products ObjectId[] [
+    // ref: > product._id,
+  ]
+
+  totalOrders number [
+    default: 0, 
+    note: "Total completed orders"
+  ]
+
+  rating number [default: 0, note: "Average seller rating"]
+
+  isApproved boolean [default: false, note: "Admin approval status"]
+
+  bankDetails objectId
+
+  note: '''
+    inherited from baseAccount using (descriminator (role))
+  '''
+}
+
+
+Enum DELIVERY_AGENT_STATUS {
+  ONLINE
+  OFFLINE
+  ON_DELIVERY
+}
+
+Enum DELIVERY_AGENT_VEHICLE_TYPE {
+  TWO_WHEELER
+  FOUR_WHEELER
+}
+
+Table deliveryAgent {
+  // account_id ObjectId [pk, ref: > accounts.id, note: "Discriminator: DELIVERY_AGENT"]
+  _id ObjectId [
+    pk
+  ]
+  
+  gender GENDERS [
+    not null,
+    default: GENDERS.MALE
+  ]
+
+  vehicleNumber string [
+    not null,
+    unique, 
+    note: "Registered vehicle number"
+  ]
+
+  vehicleType string [
+    not null, 
+    note: "BIKE | SCOOTER"
+  ]
+
+  licenseNumber string [
+    not null, 
+    unique, 
+    note: "Driving license number"
+  ]
+  
+  address ObjectId [
+    ref: - baseAddress._id
+  ]
+
+  serviceArea SAMPLE_INDIAN_PINCODES [
+    default: SAMPLE_INDIAN_PINCODES.default
+  ]
+
+  status DELIVERY_AGENT_STATUS [
+    default: DELIVERY_AGENT_STATUS.OFFLINE
+  ]
+
+  isApproved boolean [
+    default: false, 
+    note: "Admin approval status"
+  ]
+
+  bankDetails objectId
+
+  dailyReport objectId[] [
+    ref: < deliveryAgentDailyStatus._id
+  ]
+}
+
+Table deliveryAgentDailyStatus{
+  _id objectId [pk]
+  
+  date date [
+    not null
+  ]
+
+  assignedOrders ObjectId[] [
+    ref: < order._id,
+    note: "Currently assigned orders}"
+  ]
+
+  completedOrders ObjectId[] [
+
+  ]
+
+  cancelledOrders objectId[] [
+
+  ]
+
+  cashCollected number
+
+  totalEarnings number [
+    default: 0
+  ]
+}
+
+// === ADDRESS SCHEMAS === //
+
+Table baseAddress {
+  _id ObjectId [pk]
+
+  addressType ADDRESS_TYPE [
+    not null,
+    default: ADDRESS_TYPE.deliveryAddress
+  ]
+
+
+  street string [not null]
+  landmark string []
+
+  city INDIAN_CITIES [
+    not null,
+    default: INDIAN_CITIES.VIJAYAWADA
+  ]
+  state INDIAN_STATES [
+    not null,
+    default: INDIAN_STATES.ANDHRA_PRADESH
+  ]
+
+  pincode SAMPLE_INDIAN_PINCODES [
+    note: "Indian PIN code (regex: ^[1-9][0-9]{5}$)",
+    not null,
+    default: SAMPLE_INDIAN_PINCODES."110001"
+
+  ]
+
+  country COUNTRIES [
+    not null,
+    default: COUNTRIES.INDIA
+  ]
+
+  created_at timestamp
+  updated_at timestamp
+}
+
+Enum ADDRESS_TYPE {
+  deliveryAddress
+  warehouseAddress
+  sellerAddress
+}
+
+Enum DELIVERY_ADDRESS_TYPES{
+  HOME
+  OFFICE
+  OTHER
+}
+
+Enum WAREHOUSE_ADDRESS_ZONES{
+  DEFAULT
+  COLD_STORAGE
+  DRY
+  HAZARDOUS
+}
+
+Table deliveryAddress {
+  _id ObjetId [
+    pk
+  ]
+
+  owner ObjectId [
+    not null 
+    // ref: > customer._id
+  ] 
+
+  fullName string [not null]
+
+  mobile string [
+    not null
+  ]
+
+  alternateMobile string []
+
+  house_no string [not null]
+
+  addressType DELIVERY_ADDRESS_TYPES [
+    default: DELIVERY_ADDRESS_TYPES.HOME
+  ]
+}
+
+Table warehouseAddress {
+  _id ObjectId [pk]
+
+  warehouseName string [not null]
+  warehouseCode string [
+    unique, 
+    not null
+  ]
+
+  industrialArea string
+
+  zone WAREHOUSE_ADDRESS_ZONES [
+    default: WAREHOUSE_ADDRESS_ZONES.DEFAULT
+  ]
+
+  isPrimary boolean [
+    default: false
+  ]
+
+  isActive boolean [
+    default: true
+  ]
+
+  Note : "This is the warehouse own by seller and a seller can have many warehouses"
+}
+
+Table sellerAddress {
+  _id ObjectId [pk]
+
+  businessName string [not null]
+  gstNumber string [
+    note: "Indian GST format"
+  ]
+
+  isRegisteredAddress boolean [default: true]
+
+  Note: "This is for Seller Address a seller can only has one Business"
+}
+
+TableGroup AddressSystem {
+  baseAddress
+  deliveryAddress
+  warehouseAddress
+  sellerAddress
+}
+
+
+
+//  === NOTIFICATION SCHEMAS === //
+
+Enum BASE_NOTIFICATION_STATE {
+  UNREAD
+  READ
+  ARCHIVED
+}
+
+Enum BASE_NOTIFICATION_TYPE{
+  CustomerNotification
+  OrderNotification
+  SystemNotification
+}
+
+Table baseNotification {
+  _id ObjectId [pk]
+
+  to ObjectId [
+    ref: < customer._id,
+    ref: < deliveryAgent._id,
+    ref: < seller._id,
+    not null,
+    note: "Receiver account"
+  ]
+
+  from ObjectId [
+    // ref: 
+    note: "Sender (system / admin / seller)",
+    default: null
+  ]
+
+  notificationType BASE_NOTIFICATION_TYPE [
+    note: "Discriminator key for notification sub-types"
+  ]
+
+  title string [
+    not null
+  ]
+
+  message string [not null]
+
+  state BASE_NOTIFICATION_STATE [
+    default: BASE_NOTIFICATION_STATE.UNREAD
+  ]
+
+  isActionRequired boolean [
+    default: false
+  ]
+
+
+  createdAt timestamp
+  updatedAt timestamp
+}
+
+
+Enum CUSTOMER_NOTIFICATION_CATEGORY {
+  ORDER
+  PAYMENT
+  DELIVERY
+  PROMOTION
+}
+
+Table CustomerNotification {
+  _id ObjectId [pk]
+
+  category CUSTOMER_NOTIFICATION_CATEGORY [
+    not null
+  ]
+
+  Note :
+  '''
+    This is Determined by descriminator (BASE_NOTIFICATION_TYPE)
+  '''
+}
+
+Enum ORDER_NOTIFICATION_STATUS {
+  PLACED
+  CONFIRMED
+  SHIPPED
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+Table OrderNotification {
+  _id ObjectId [pk]
+
+  order ObjectId [
+    // ref: > Order.id,
+    not null
+  ]
+
+  orderStatus ORDER_NOTIFICATION_STATUS
+
+  Note :
+  '''
+    This is Determined by descriminator (BASE_NOTIFICATION_TYPE)
+  '''
+}
+
+
+Enum SYSTEM_NOTIFICATION_SEVERITY {
+  INFO
+  WARNING
+  CRITICAL
+}
+
+Table SystemNotification {
+  _id ObjectId [pk]
+
+  severity SYSTEM_NOTIFICATION_SEVERITY [
+    default: SYSTEM_NOTIFICATION_SEVERITY.INFO
+  ]
+
+  expiresAt timestamp
+}
+
+
+
+//  === CART SCHEMA === //
+
+Table cartItem {
+  _id ObjectId [pk, note: "Logical only – embedded in carts"]
+
+  product ObjectId [
+    not null,
+    // ref: > products.id,
+    note: "Product added to cart"
+  ]
+
+  seller ObjectId [
+    not null,
+    ref: > seller._id
+  ]
+
+  quantity number [
+    default:1,
+    not null,
+    note: "Minimum quantity is 1"
+  ]
+
+  spotPrice number [
+    not null,
+    note: "Snapshot price at time of adding to cart"
+  ]
+  totalPrice number [
+    not null
+  ]
+
+}
+
+Table cart {
+  id ObjectId [pk]
+
+  user ObjectId [
+    not null,
+    unique,
+    ref: - customer._id,
+    note: "Each user has only one active cart"
+  ]
+
+  items ObjectId[] [
+    ref: < cartItem._id,
+    note: "Embedded cart items [{product, seller, quantity, price}]"
+  ]
+
+  totalItems number [
+    default: 0,
+    note: "Total quantity of all items & Will be calucated by cart Items"
+  ]
+
+  totalPrice number [
+    default: 0,
+    note: "Total cart value (calculated)"
+  ]
+
+  createdAt datetime [
+    note: "Cart created timestamp"
+  ]
+
+  updatedAt datetime [
+    note: "Cart last updated timestamp"
+  ]
+}
+
+
+//  === ORDER SCHEMA === //
+
+Enum ORDER_PAYMENT_METHOD {
+  COD
+  UPI
+  CRRD
+}
+
+Enum ORDER_DELIVERY_STATUS {
+  PENDING
+  PLACED
+  CONFIRMED
+  PACKED
+  SHIPPED
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+  RETURNED
+}
+
+
+Table orderItem {
+  _id ObjectId [pk, note: "Logical only – embedded in orders"]
+
+  product ObjectId [
+    not null,
+    // ref: > products.id,
+    note: "Product at order time"
+  ]
+
+  seller ObjectId [
+    not null,
+    ref: - seller._id
+  ]
+
+  quantity number [
+    default:1,
+    not null
+  ]
+
+  currentMarketPrice number [
+    not null,
+    note: "Unit price at time of order (immutable)"
+  ]
+
+}
+
+
+Table order
+ {
+  _id ObjectId [pk]
+
+  orderNumber string [
+    not null,
+    unique,
+    note: "Unique human-readable order identifier"
+  ]
+
+  user ObjectId [
+    not null,
+    ref: - customer._id,
+    note: "Account who placed the order"
+  ]
+
+  items ObjectId[] [
+    ref: < orderItem._id,
+    not null,
+    note: "Embedded order items [{product, seller, quantity, price}]"
+  ]
+
+  shippingAddress ObjectId [
+    not null,
+    ref: - deliveryAddress._id,
+    note: "Delivery address"
+  ]
+
+  totalAmount number [
+    not null,
+    note: "Total payable amount (final)"
+  ]
+
+  paymentMethod ORDER_PAYMENT_METHOD [
+    default: ORDER_PAYMENT_METHOD.COD
+  ]
+
+  orderStatus ORDER_DELIVERY_STATUS [
+    default: ORDER_DELIVERY_STATUS.PENDING
+  ]
+
+  deliveryAgent ObjectId [
+    ref: > deliveryAgent._id,
+    note: "Assigned delivery agent (optional)"
+  ]
+
+  expectedDeliveryDate datetime [
+    note: "Estimated delivery date"
+  ]
+
+  deliveredAt datetime [
+    note: "Actual delivery timestamp"
+  ]
+
+  cancelledReason string [
+    note: "Reason for cancellation (if any)"
+  ]
+
+  createdAt datetime [
+    note: "Order created timestamp"
+  ]
+
+  updatedAt datetime [
+    note: "Order last updated timestamp"
+  ]
+}
+
+
+//  === Category Schema === ///
+
+Enum CATEGORY_STATUS {
+  ACTIVE
+  INACTIVE
+}
+
+
+Enum PRODUCT_STATUS {
+  AVAILABLE
+  OUT_OF_STOCK
+  NOT_DELIVERABLE
+}
+
+
+Enum PRODUCT_RATING {
+  "0"
+  "0.5"
+  "1"
+  "1.5"
+  "2"
+  "2.5"
+  "3"
+  "3.5"
+  "4"
+  "4.5"
+  "5"
+}
+
+
+Table category {
+  _id ObjectId [pk]
+
+  categoryName string [
+    not null, 
+    unique
+  ]
+
+  slug string [
+    unique, 
+    note: "SEO-friendly identifier, lowercase"
+  ]
+
+  description string [
+    note: "Optional description for UI / SEO"
+  ]
+
+  logo string [note: "Category banner or icon URL"]
+
+  status CATEGORY_STATUS [
+    default: CATEGORY_STATUS.ACTIVE
+  ]
+
+  createdAt datetime [note: "Auto-generated timestamp"]
+  updatedAt datetime [note: "Auto-generated timestamp"]
+}
+
+Table subCategory {
+  _id ObjectId [pk]
+
+  categoryName string [
+    not null, 
+    unique
+  ]
+
+  slug string [
+    unique, 
+    note: "SEO-friendly identifier, lowercase"
+  ]
+
+  description string [
+    note: "Optional description for UI / SEO"
+  ]
+
+  logo string [note: "Category banner or icon URL"]
+
+  status CATEGORY_STATUS [
+    default: CATEGORY_STATUS.ACTIVE
+  ]
+
+  createdAt datetime [note: "Auto-generated timestamp"]
+  updatedAt datetime [note: "Auto-generated timestamp"]
+}
+
+
+Table products {
+  _id ObjectId [pk]
+
+  productName string [not null, note: "trimmed"]
+
+  description string [not null]
+  
+  category ObjectId [
+    ref: < category._id,
+    not null
+  ]
+
+  baseSku string [
+    unique,
+    note: '''
+      [CATEGORY]-[SUBCATEGORY]-[BRAND]-[ATTRIBUTES]-[UNIQUE]
+      ELE-MOB-APL-IP14-128GB-BLK
+                    Electronics
+                    Mobile
+                    Apple
+                    iPhone 14
+                    128GB, Black
+    '''
+  ]
+  
+  variants objectId[] [
+    ref: < ProductVariant._id
+  ]
+
+  seller ObjectId [
+    ref: - seller._id,
+    not null
+  ]
+
+
+  status PRODUCT_STATUS [
+    default: PRODUCT_STATUS.AVAILABLE
+  ]
+
+  totalReviews objectId[] [
+
+  ]
+
+  rating PRODUCT_RATING [
+    default: PRODUCT_RATING."4",
+    note: "from the total reviews rating will calc and updated"
+  ]
+
+  isReturnable boolean [default: true]
+
+  deliveryTime string [note: "e.g. 2-4 days"]
+
+  createdAt datetime [note: "timestamps"]
+  updatedAt datetime [note: "timestamps"]
+}
+
+Table ProductVariant {
+  _id ObjectId [pk]
+
+  variantName string [
+    not null
+  ]
+
+  sku string [
+    not null,
+    unique,
+    note: '''
+          Generated SKU for this variant 
+          (ex: ELE-MOB-APL-IP14-128GB-BLK)
+    '''
+  ]
+
+  price number [
+    not null
+  ]
+
+  discountPrice number [
+    note: "Optional discounted price"
+  ]
+
+  stock number [
+    default: 0
+  ]
+
+  images string[] [
+    note: "Variant-specific images"
+  ]
+
+  status PRODUCT_STATUS [
+    default: PRODUCT_STATUS.AVAILABLE
+  ]
+
+  createdAt timestamp
+  updatedAt timestamp
+}
+
+
+Enum KEYS {
+  SIZE
+  COLOR
+  STORAGE
+  ANY
+}
+
+Table attribute {
+  id int [pk, increment]
+
+  productVariant ObjectId [
+    ref: - ProductVariant._id,
+    not null
+  ]
+
+  key KEYS [
+    default: KEYS.ANY
+  ]
+
+  value string [
+    not null,
+    note: "Attribute value (M, Black, 128GB)"
+  ]
+}
+
+
+
+
+
+
+
+
+
+
+

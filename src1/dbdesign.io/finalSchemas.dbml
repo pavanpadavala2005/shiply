@@ -1,0 +1,278 @@
+// Base Account for Customer, Seller, Delivery Agent
+Table baseAccount {
+  _id ObjectId [pk]
+
+  name string [
+    not null,
+    note: "User full name (trimmed)"
+  ]
+
+  email string [
+    not null,
+    unique,
+    note: "Lowercase email, used for login \n regex : ^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+  ]
+
+  phone string [
+    not null,
+    unique,
+    note: "contact number"
+  ]
+
+  password string [
+    not null,
+    note: "Hashed password"
+  ]
+  
+  role string [
+    not null,
+    note: "Discriminator key: USER | SELLER | DELIVERY_AGENT | ADMIN"
+  ]
+
+  profilePicture string
+
+  isEmailVerified boolean [
+    default: false,
+    note: "Email verification status"
+  ]
+  
+  isPhoneVerified boolean [
+    default: false,
+    note: "Email verification status"
+  ]
+
+  isBlocked boolean [
+    default: false,
+    note: "Admin block flag"
+  ]
+
+  gender string [
+    note : "M | F"
+  ]
+  
+  dob date 
+
+  lastLogin datetime [
+    note: "Last successful login timestamp"
+  ]
+
+  createdAt datetime [
+    note: "Auto-generated timestamp"
+  ]
+
+  updatedAt datetime [
+    note: "Auto-generated timestamp"
+  ]
+}
+
+Table customer {
+  _id ObjectId [
+    pk,
+    ref: > baseAccount._id,
+    note: "Discriminator extension for USER role"
+  ]
+
+  savedAddresses ObjectId[] [
+    // ref: > baseAccount.id,
+    note: "Saved user addresses"
+  ]
+
+  notifications ObjectId[] [
+    // ref: > notification.id
+  ]
+
+  cart ObjectId [
+    // ref: > carts.id,
+    note: "Active shopping cart"
+  ]
+
+  wishlist ObjectId[] [
+    note: "Saved products"
+  ]
+
+  orders ObjectId[] [
+    // ref: > orders.id,
+    note: "Order history"
+  ]
+
+  savedAccounts ObjectId[] [
+    ref: > bankAccount._id
+
+  ]
+
+  preferences json [
+    default: true,
+    note: "User preferences { emailNotifications: boolean, mobileNotifications: boolean }"
+  ]
+
+}
+
+Table deliveryAgent {
+  // account_id ObjectId [pk, ref: > accounts.id, note: "Discriminator: DELIVERY_AGENT"]
+  _id ObjectId [
+    pk, 
+    ref: > baseAccount._id
+  ]
+
+  vehicleNumber string [
+    not null,
+    unique, 
+    note: "Registered vehicle number"
+  ]
+
+  vehicleType string [
+    not null, 
+    note: "BIKE | SCOOTER"
+  ]
+
+  licenseNumber string [
+    not null, 
+    unique, 
+    note: "Driving license number"
+  ]
+  
+  address ObjectId [
+    // ref: > addresse.id
+  ]
+
+  serviceArea json [
+    note: "Service area (city, pincode)"
+  ]
+
+  availabilityStatus string [
+    default: "OFFLINE",
+    note: "ONLINE | OFFLINE | ON_DELIVERY"
+  ]
+
+  assignedOrders ObjectId[] [
+    note: "Currently assigned orders date:{orders:[],}"
+  ]
+
+  completedDeliveries int [
+    default: 0, 
+    note: "Total successful deliveries"
+  ]
+
+  earnings number [
+    default: 0, 
+    note: "Total earnings"
+  ]
+
+  isApproved boolean [
+    default: false, 
+    note: "Admin approval status"
+  ]
+
+  bankDetails objectId [
+    ref:> bankAccount._id
+  ]
+}
+
+Table seller {
+  _id ObjectId [pk, ref: > baseAccount._id, note: "Discriminator: SELLER"]
+
+  shopName string [not null, note: "Trimmed shop display name"]
+
+  shopDescription string [note: "Optional shop description"]
+
+  shopLogo string [note: "Shop logo image URL"]
+
+  gstNumber string [unique, note: "Government GST identifier"]
+
+  // address ObjectId [not null, ref: > addresses.id]
+
+  products ObjectId[] [
+    // ref: > product._id,
+    note: "Products listed by seller"
+  ]
+
+  totalOrders int [
+    default: 0, 
+    note: "Total completed orders"
+  ]
+
+  rating number [default: 0, note: "Average seller rating"]
+
+  isApproved boolean [default: false, note: "Admin approval status"]
+
+  bankDetails objectId [
+    ref:> bankAccount._id
+  ]
+}
+
+Table bankAccount{
+  _id string [
+    pk,
+    not null
+  ]
+  accountNumber string [
+    not null,
+    unique,
+    note: "Check with bank Account regex"
+  ]
+  
+  accountHolderName string [
+    not null
+  ]
+
+  ifscCode string [
+    not null,
+    unique,
+    note: "Check with bank IFSC regex"
+  ]
+
+  typeOfAccount string [
+    not null,
+    default : "Savings",
+    note : "Savings | Current"
+  ]
+}
+
+
+Table baseAddress {
+  _id ObjectId [pk]
+
+  street varchar [not null]
+  landmark varchar
+
+  city varchar [
+    not null
+  ]
+  state varchar [
+    not null
+  ]
+  pincode varchar [
+    not null
+  ]
+  country varchar [
+    not null,
+    default: "India"
+  ]
+
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table deliveryAddress{
+  _id ObjetId [
+    pk,
+    ref: > baseAddress._id
+  ]
+
+  owner ObjectId [not null, ref: > customer._id] 
+  fullName varchar [not null]
+
+  mobile varchar [
+    not null
+  ]
+
+  alternateMobile string [
+    not null
+  ]
+
+  house_no varchar [not null]
+
+  address_type varchar [note: "discriminatorKey: home | office | billing | shipping"]
+}
+
+

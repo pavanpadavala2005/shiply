@@ -1,0 +1,431 @@
+
+Table accounts {
+  id ObjectId [pk]
+
+  name string [
+    not null,
+    note: "User full name (trimmed)"
+  ]
+
+  email string [
+    not null,
+    unique,
+    note: "Lowercase email, used for login"
+  ]
+
+  phone string [
+    unique,
+    note: "Optional contact number"
+  ]
+
+  password string [
+    not null,
+    note: "Hashed password, select:false"
+  ]
+
+  role string [
+    not null,
+    note: "Discriminator key: USER | SELLER | DELIVERY_AGENT | ADMIN"
+  ]
+
+  isVerified boolean [
+    default: false,
+    note: "Email / phone verification status"
+  ]
+
+  isBlocked boolean [
+    default: false,
+    note: "Admin block flag"
+  ]
+
+  lastLogin datetime [
+    note: "Last successful login timestamp"
+  ]
+
+  createdAt datetime [
+    note: "Auto-generated timestamp"
+  ]
+
+  updatedAt datetime [
+    note: "Auto-generated timestamp"
+  ]
+}
+
+Table sellers {
+  id ObjectId [pk, ref: > accounts.id, note: "Discriminator: SELLER"]
+
+  shopName string [not null, note: "Trimmed shop display name"]
+
+  shopDescription string [note: "Optional shop description"]
+
+  shopLogo string [note: "Shop logo image URL"]
+
+  gstNumber string [unique, note: "Government GST identifier"]
+
+  // address ObjectId [not null, ref: > addresses.id]
+
+  products ObjectId[] [note: "Products listed by seller"]
+
+  totalOrders int [default: 0, note: "Total completed orders"]
+
+  rating number [default: 0, note: "Average seller rating"]
+
+  isApproved boolean [default: false, note: "Admin approval status"]
+
+  bankDetails json [note: "Seller payout bank information"]
+}
+
+Table delivery_agents {
+  // account_id ObjectId [pk, ref: > accounts.id, note: "Discriminator: DELIVERY_AGENT"]
+  id ObjectId [pk]
+
+  vehicleType string [not null, note: "BIKE | SCOOTER | CAR | BICYCLE"]
+
+  vehicleNumber string [not null, unique, note: "Registered vehicle number"]
+
+  licenseNumber string [not null, unique, note: "Driving license number"]
+
+  serviceArea json [note: "Service area (city, pincode)"]
+
+  address ObjectId [ref: > "addresses".id]
+
+  availabilityStatus string [
+    default: "OFFLINE",
+    note: "ONLINE | OFFLINE | ON_DELIVERY"
+  ]
+
+  assignedOrders ObjectId[] [note: "Currently assigned orders"]
+
+  completedDeliveries int [default: 0, note: "Total successful deliveries"]
+
+  earnings number [default: 0, note: "Total earnings"]
+
+  isApproved boolean [default: false, note: "Admin approval status"]
+}
+
+Table users {
+  id ObjectId [
+    pk,
+    ref: > accounts.id,
+    note: "Discriminator extension for USER role"
+  ]
+
+  savedAddresses ObjectId[] [
+    ref: > addresses.id,
+    note: "Saved user addresses"
+  ]
+
+  cart ObjectId [
+    // ref: > carts.id,
+    note: "Active shopping cart"
+  ]
+
+  wishlist ObjectId[] [
+    note: "Saved products"
+  ]
+
+  orders ObjectId[] [
+    ref: > orders.id,
+    note: "Order history"
+  ]
+}
+
+// Product
+Table products {
+  id ObjectId [pk]
+
+  name string [not null, note: "trimmed"]
+
+  description string [not null]
+
+  images string[] [note: "Image URLs"]
+
+  price number [not null]
+
+  discountPrice number
+
+  // category ObjectId [not null, ref: > categories.id]
+  category ObjectId [not null]
+
+  // seller ObjectId [not null, ref: > accounts.id]
+  seller ObjectId [not null]
+
+  stock int [default: 0]
+
+  sku string [unique]
+
+  status string [default: "ACTIVE", note: "ACTIVE | OUT_OF_STOCK | DISABLED"]
+
+  rating number [default: 0]
+
+  totalReviews int [default: 0]
+
+  isReturnable boolean [default: true]
+
+  deliveryTime string [note: "e.g. 2-4 days"]
+
+  createdAt datetime [note: "timestamps"]
+  updatedAt datetime [note: "timestamps"]
+}
+
+
+Table categories {
+  id ObjectId [pk]
+
+  name string [not null, unique, note: "Display name of category, trimmed"]
+
+  slug string [unique, note: "SEO-friendly identifier, lowercase"]
+
+  description string [note: "Optional description for UI / SEO"]
+
+  image string [note: "Category banner or icon URL"]
+
+  // parentCategory ObjectId [ref: > categories.id, note: "Self-reference for subcategories"]
+
+  isActive boolean [default: true, note: "Enable/disable category visibility"]
+
+  order int [default: 0, note: "Sorting priority (lower comes first)"]
+
+  createdAt datetime [note: "Auto-generated timestamp"]
+  updatedAt datetime [note: "Auto-generated timestamp"]
+}
+
+
+Table addresses {
+  id ObjectId [pk]
+
+  user ObjectId [
+    not null,
+    // ref: > accounts.id,
+    note: "Owner of this address (USER / SELLER / DELIVERY_AGENT)"
+  ]
+
+  fullName string [
+    not null,
+    note: "Recipient full name"
+  ]
+
+  phone string [
+    not null,
+    note: "Contact number for delivery"
+  ]
+
+  houseNo string [
+    not null,
+    note: "House / flat / apartment number"
+  ]
+
+  street string [
+    not null,
+    note: "Street / area / locality"
+  ]
+
+  landmark string [
+    note: "Optional nearby landmark"
+  ]
+
+  city string [
+    not null,
+    note: "City / town"
+  ]
+
+  state string [
+    not null,
+    note: "State / province"
+  ]
+
+  pincode string [
+    not null,
+    note: "Postal code (India: 6 digits)"
+  ]
+
+  country string [
+    default: "India",
+    note: "Country name"
+  ]
+
+  addressType string [
+    default: "HOME",
+    note: "HOME | OFFICE | OTHER"
+  ]
+
+  isDefault boolean [
+    default: false,
+    note: "Default address for the user"
+  ]
+
+  createdAt datetime [
+    note: "Auto-generated timestamp"
+  ]
+
+  updatedAt datetime [
+    note: "Auto-generated timestamp"
+  ]
+}
+
+Table order_items {
+  id ObjectId [pk, note: "Logical only – embedded in orders"]
+
+  product ObjectId [
+    not null,
+    ref: > products.id,
+    note: "Product at order time"
+  ]
+
+  seller ObjectId [
+    not null,
+    // ref: > accounts.id,
+    note: "Seller who sold this item"
+  ]
+
+  quantity int [
+    not null,
+    note: "Number of units ordered"
+  ]
+
+  price number [
+    not null,
+    note: "Unit price at time of order (immutable)"
+  ]
+}
+
+
+Table orders {
+  id ObjectId [pk]
+
+  orderNumber string [
+    not null,
+    unique,
+    note: "Unique human-readable order identifier"
+  ]
+
+  user ObjectId [
+    not null,
+    // ref: > accounts.id,
+    note: "Account who placed the order"
+  ]
+
+  items ObjectId[] [
+    not null,
+    note: "Embedded order items [{product, seller, quantity, price}]"
+  ]
+
+  shippingAddress ObjectId [
+    not null,
+    ref: > addresses.id,
+    note: "Delivery address"
+  ]
+
+  totalAmount number [
+    not null,
+    note: "Total payable amount (final)"
+  ]
+
+  paymentMethod string [
+    not null,
+    note: "COD | CARD | UPI | NET_BANKING"
+  ]
+
+  paymentStatus string [
+    default: "PENDING",
+    note: "PENDING | PAID | FAILED | REFUNDED"
+  ]
+
+  orderStatus string [
+    default: "PLACED",
+    note: "PLACED | CONFIRMED | PACKED | SHIPPED | OUT_FOR_DELIVERY | DELIVERED | CANCELLED | RETURNED"
+  ]
+
+  deliveryAgent ObjectId [
+    ref: > delivery_agents.id,
+    note: "Assigned delivery agent (optional)"
+  ]
+
+  expectedDeliveryDate datetime [
+    note: "Estimated delivery date"
+  ]
+
+  deliveredAt datetime [
+    note: "Actual delivery timestamp"
+  ]
+
+  cancelledReason string [
+    note: "Reason for cancellation (if any)"
+  ]
+
+  createdAt datetime [
+    note: "Order created timestamp"
+  ]
+
+  updatedAt datetime [
+    note: "Order last updated timestamp"
+  ]
+}
+
+// CART
+Table cart_items {
+  id ObjectId [pk, note: "Logical only – embedded in carts"]
+
+  product ObjectId [
+    not null,
+    ref: > products.id,
+    note: "Product added to cart"
+  ]
+
+  seller ObjectId [
+    not null,
+    ref: > accounts.id,
+    note: "Seller of the product"
+  ]
+
+  quantity int [
+    not null,
+    note: "Minimum quantity is 1"
+  ]
+
+  price number [
+    not null,
+    note: "Snapshot price at time of adding to cart"
+  ]
+}
+
+Table carts {
+  id ObjectId [pk]
+
+  user ObjectId [
+    not null,
+    unique,
+    ref: > users.id,
+    note: "Each user has only one active cart"
+  ]
+
+  items ObjectId[] [
+    ref: > cart_items.id,
+    note: "Embedded cart items [{product, seller, quantity, price}]"
+  ]
+
+  totalItems int [
+    default: 0,
+    note: "Total quantity of all items & Will be calucated by cart Items"
+  ]
+
+  totalPrice number [
+    default: 0,
+    note: "Total cart value (calculated)"
+  ]
+
+  createdAt datetime [
+    note: "Cart created timestamp"
+  ]
+
+  updatedAt datetime [
+    note: "Cart last updated timestamp"
+  ]
+}
+
+
+
+
+Ref: "products"."category" < "categories"."id"
+
+Ref: "products"."seller" < "sellers"."id"

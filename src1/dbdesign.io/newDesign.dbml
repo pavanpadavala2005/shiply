@@ -1,0 +1,59 @@
+
+Table baseAccount {
+  _id ObjectId [pk]
+
+  name string [
+    not null,
+    note: "User full name (trimmed)"
+  ]
+
+  email string [
+    not null,
+    unique,
+    note: "lowecase, ^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+  ]
+
+  phone string [
+    not null,
+    unique,
+    note: "contact number"
+  ]
+
+  password string [
+    not null,
+    note: "Hashed password"
+  ]
+
+  profilePicture string [
+    note: "URL to profile image /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/w \.-]*)*\/?$/"
+  ]
+
+
+  isEmailVerified boolean [
+    default: false,
+    note: "Email verification status"
+  ]
+  
+  isPhoneVerified boolean [
+    default: false,
+    note: "Email verification status"
+  ]
+
+  isBlocked boolean [
+    default: false,
+    note: "Admin block flag"
+  ]
+
+  lastLogin timestamp [
+    note: "Last successful login timestamp"
+  ]
+
+  createdAt timestamp [
+    note: "Auto-generated timestamp"
+  ]
+
+  updatedAt timestamp [
+    note: "Auto-generated timestamp"
+  ]
+  
+}
